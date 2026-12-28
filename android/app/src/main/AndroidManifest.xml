@@ -31,6 +31,18 @@
             </intent-filter>
         </activity>
         
+        <receiver
+            android:name=".PokedolarWidgetProvider"
+            android:exported="true"
+            android:label="PokeDólar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pokedolar_widget_info" />
+        </receiver>
+
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

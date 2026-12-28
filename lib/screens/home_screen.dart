@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/exchange_rate_model.dart';
 import '../models/pokemon_model.dart';
 import '../services/exchange_service.dart';
+import '../services/home_widget_service.dart';
 import '../services/pokemon_service.dart';
 import '../services/tts_service.dart';
 import '../theme/app_theme.dart';
@@ -96,6 +97,13 @@ class _HomeScreenState extends State<HomeScreen> {
           _isTranslating = false;
         });
 
+        unawaited(
+          HomeWidgetService.updateWidget(
+            pokemon: newPokemon,
+            rate: newRate,
+          ),
+        );
+
         // Mostrar notificação
         if (mounted && oldPokemonNumber != newPokemon.number) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -153,6 +161,13 @@ class _HomeScreenState extends State<HomeScreen> {
         _pokemon = pokemon;
         _isFirstLoad = false;
       });
+
+      unawaited(
+        HomeWidgetService.updateWidget(
+          pokemon: pokemon,
+          rate: newRate,
+        ),
+      );
     } catch (e) {
       if (!mounted) return;
       setState(() {
