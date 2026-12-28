@@ -1,15 +1,26 @@
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:flutter/material.dart';
 
 class TTSService {
   static final FlutterTts _flutterTts = FlutterTts();
   static bool _isSpeaking = false;
+  static bool _isAvailable = true;
+
+  // Remova o método init() e use diretamente as configurações quando for falar
 
   static Future<void> speakPokemonInfo({
     required String name,
     required String type,
     required String category,
     required String description,
+    required BuildContext context,
   }) async {
+    if (!_isAvailable) {
+      _showErrorSnackBar(
+          context, 'Sistema de voz não disponível neste dispositivo');
+      return;
+    }
+
     try {
       // Para se já estiver falando
       if (_isSpeaking) {
@@ -17,9 +28,20 @@ class TTSService {
       }
 
       // Configurar idioma para português
-      await _flutterTts.setLanguage("pt-BR");
-      await _flutterTts.setSpeechRate(0.5); // Velocidade da fala (0.0-1.0)
-      await _flutterTts.setPitch(1.0); // Tom da voz
+      try {
+        await _flutterTts.setLanguage("pt-BR");
+      } catch (e) {
+        print('Erro ao setar idioma: $e');
+        // Tenta português de Portugal
+        try {
+          await _flutterTts.setLanguage("pt-PT");
+        } catch (e) {
+          print('Idioma português não disponível');
+        }
+      }
+
+      await _flutterTts.setSpeechRate(0.5);
+      await _flutterTts.setPitch(1.0);
 
       // Construir o texto que será lido
       String textToSpeak = _buildTextToSpeak(
@@ -46,6 +68,7 @@ class TTSService {
     } catch (e) {
       print('Erro ao falar: $e');
       _isSpeaking = false;
+      _showErrorSnackBar(context, 'Erro ao reproduzir voz: $e');
     }
   }
 
@@ -78,5 +101,15 @@ class TTSService {
       await _flutterTts.stop();
       _isSpeaking = false;
     }
+  }
+
+  static void _showErrorSnackBar(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
+        duration: const Duration(seconds: 3),
+      ),
+    );
   }
 }

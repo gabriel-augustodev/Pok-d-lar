@@ -83,13 +83,36 @@ O PokeDólar nasceu da ideia de tornar o acompanhamento da cotação do dólar m
 
 ```text
 lib/
-├── main.dart # Código principal do aplicativo
+├── main.dart
+├── models/
+│   ├── exchange_rate_model.dart
+│   └── pokemon_model.dart
+├── screens/
+│   └── home_screen.dart
+├── services/
+│   ├── exchange_service.dart
+│   ├── pokemon_service.dart
+│   ├── translation_service.dart
+│   └── tts_service.dart
+├── theme/
+│   └── app_theme.dart
+├── utils/
+│   ├── constants.dart
+│   └── helpers.dart
+└── widgets/
+    ├── control_buttons.dart
+    ├── custom_error_widget.dart
+    ├── exchange_card.dart
+    ├── lights_decorative.dart
+    ├── loading_widget.dart
+    ├── pokedex_app_bar.dart
+    └── pokedex_card.dart
 screenshots/
-├── Screenshot_1.png # Captura da tela principal
-├── Screenshot_2.png # Captura adicional
-pubspec.yaml # Configurações e dependências
-README.md # Documentação
-LICENSE # Licença MIT          
+├── Screenshot_1.png
+├── Screenshot_2.png
+pubspec.yaml
+README.md
+LICENSE
 ```
 
 

@@ -5,10 +5,18 @@ import '../services/tts_service.dart';
 
 class ControlButtons extends StatelessWidget {
   final PokemonModel pokemon;
+  final bool canGoBack;
+  final bool isFavorite;
+  final VoidCallback? onBack;
+  final VoidCallback? onToggleFavorite;
 
   const ControlButtons({
     super.key,
     required this.pokemon,
+    this.canGoBack = false,
+    this.isFavorite = false,
+    this.onBack,
+    this.onToggleFavorite,
   });
 
   @override
@@ -19,14 +27,18 @@ class ControlButtons extends StatelessWidget {
         _buildButton(
           context,
           Icons.arrow_back,
-          AppTheme.pokedexYellow,
+          canGoBack ? AppTheme.pokedexYellow : AppTheme.pokedexGray,
           onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Funcionalidade em desenvolvimento!'),
-                duration: Duration(seconds: 1),
-              ),
-            );
+            if (canGoBack && onBack != null) {
+              onBack!();
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Nenhum Pokémon anterior no histórico.'),
+                  duration: Duration(seconds: 1),
+                ),
+              );
+            }
           },
         ),
         const SizedBox(width: 20),
@@ -52,31 +64,29 @@ class ControlButtons extends StatelessWidget {
                     Text('Pokédex falando...'),
                   ],
                 ),
-                duration: Duration(seconds: 3),
+                duration: Duration(seconds: 5),
               ),
             );
 
-            // Falar as informações do Pokémon
+            // Falar as informações do Pokémon (passando o context)
             await TTSService.speakPokemonInfo(
               name: pokemon.name,
               type: pokemon.type,
               category: pokemon.category,
               description: pokemon.description,
+              context: context,
             );
           },
         ),
         const SizedBox(width: 20),
         _buildButton(
           context,
-          Icons.favorite_border,
+          isFavorite ? Icons.favorite : Icons.favorite_border,
           AppTheme.pokedexRed,
           onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Funcionalidade em desenvolvimento!'),
-                duration: Duration(seconds: 1),
-              ),
-            );
+            if (onToggleFavorite != null) {
+              onToggleFavorite!();
+            }
           },
         ),
       ],

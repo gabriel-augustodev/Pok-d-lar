@@ -1,30 +1,42 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:flutter_application_1/main.dart';
+import 'package:pokedolar/main.dart';
+import 'package:pokedolar/models/exchange_rate_model.dart';
+import 'package:pokedolar/services/translation_service.dart';
+import 'package:pokedolar/utils/helpers.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  test('Helpers formata número da Pokédex e moeda corretamente', () {
+    expect(Helpers.formatPokemonNumber(25), 'Nº 0025');
+    expect(Helpers.formatPokemonNumber(525), 'Nº 0525');
+    expect(Helpers.formatCurrency(5.25), 'R\$ 5.25');
+  });
+
+  test('ExchangeRateModel calcula número do Pokémon e formata valor', () {
+    const rate = ExchangeRateModel(
+      value: 5.18,
+      fromCurrency: 'USD',
+      toCurrency: 'BRL',
+    );
+    expect(rate.pokemonNumber, 518);
+    expect(rate.formattedValue, 'R\$ 5.18');
+  });
+
+  test('TranslationService corrige termos comuns em português', () {
+    expect(
+      TranslationService.fixPortugueseSpelling('Cerdo Fuego'),
+      'Porco Fogo',
+    );
+    expect(
+      TranslationService.fixPortugueseSpelling('Electrizado'),
+      'Eletrizado',
+    );
+  });
+
+  testWidgets('MyApp renderiza a tela inicial da Pokédex',
+      (WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
-
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.byType(Scaffold), findsOneWidget);
+    expect(find.byIcon(Icons.refresh), findsOneWidget);
   });
 }

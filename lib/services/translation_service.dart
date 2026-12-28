@@ -14,6 +14,14 @@ class TranslationService {
         .replaceAll('Rayo', 'Raio')
         .replaceAll('RAYO', 'RAIO')
         .replaceAll('rayo', 'raio')
+        .replaceAll('Cerdo', 'Porco')
+        .replaceAll('CERDO', 'PORCO')
+        .replaceAll('cerdo', 'porco')
+        .replaceAll('Fuego', 'Fogo')
+        .replaceAll('FUEGO', 'FOGO')
+        .replaceAll('fuego', 'fogo')
+        .replaceAll('Cerdo Fuego', 'Porco Fogo')
+        .replaceAll('Cerdo Fogo', 'Porco Fogo')
         .replaceAll('Electrico', 'Elétrico')
         .replaceAll('ELECTRICO', 'ELÉTRICO')
         .replaceAll('electrico', 'elétrico')
@@ -73,17 +81,16 @@ class TranslationService {
     'Bolt': 'Raio',
   };
 
+  // Traduz categorias usando mapeamento local antes de recorrer às APIs
   static Future<String> translateCategory(String englishCategory) async {
-    // Verifica no dicionário primeiro
-    if (_commonCategories.containsKey(englishCategory)) {
-      return _commonCategories[englishCategory]!;
+    final trimmed = englishCategory.trim();
+    if (_commonCategories.containsKey(trimmed)) {
+      return _commonCategories[trimmed]!;
     }
-
-    // Tenta traduzir automaticamente
-    String translated = await translateWithMultipleAPIs(englishCategory);
-    return fixPortugueseSpelling(translated);
+    return translateWithMultipleAPIs(trimmed);
   }
 
+  // Método principal de tradução - VERIFIQUE O NOME (está correto)
   static Future<String> translateWithMultipleAPIs(String text) async {
     final List<Future<String?>> translationAttempts = [
       _translateWithLibreTranslate(text),

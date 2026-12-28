@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+    
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">api.exchangerate-api.com</domain>
+        <domain includeSubdomains="true">pokeapi.co</domain>
+        <domain includeSubdomains="true">libretranslate.com</domain>
+        <domain includeSubdomains="true">api.mymemory.translated.net</domain>
+        <domain includeSubdomains="true">lingva.ml</domain>
+    </domain-config>
+</network-security-config>

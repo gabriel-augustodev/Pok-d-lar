@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/pokemon_model.dart';
+import '../services/pokemon_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/helpers.dart';
 
@@ -16,29 +17,8 @@ class PokemonCard extends StatelessWidget {
   });
 
   Color _getTypeColor(String type) {
-    final Map<String, String> typeTranslations = {
-      'normal': 'Normal',
-      'fire': 'Fogo',
-      'water': 'Água',
-      'electric': 'Elétrico',
-      'grass': 'Grama',
-      'ice': 'Gelo',
-      'fighting': 'Lutador',
-      'poison': 'Venenoso',
-      'ground': 'Terrestre',
-      'flying': 'Voador',
-      'psychic': 'Psíquico',
-      'bug': 'Inseto',
-      'rock': 'Pedra',
-      'ghost': 'Fantasma',
-      'dragon': 'Dragão',
-      'dark': 'Sombrio',
-      'steel': 'Metálico',
-      'fairy': 'Fada',
-    };
-
     final Map<String, String> reverseTranslation = {};
-    typeTranslations.forEach((key, value) {
+    PokemonService.typeTranslations.forEach((key, value) {
       reverseTranslation[value.toLowerCase()] = key;
     });
 

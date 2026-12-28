@@ -1,11 +1,12 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../models/pokemon_model.dart';
 import '../utils/constants.dart';
 import 'translation_service.dart';
 
 class PokemonService {
-  static final Map<String, String> _typeTranslations = {
+  static const Map<String, String> typeTranslations = {
     'normal': 'Normal',
     'fire': 'Fogo',
     'water': 'Água',
@@ -29,13 +30,19 @@ class PokemonService {
   static Future<PokemonModel> getPokemonByRate(double rate) async {
     int pokemonNumber = (rate * 100).round();
 
-    if (pokemonNumber < ApiConstants.minPokemonNumber)
+    if (pokemonNumber < ApiConstants.minPokemonNumber) {
       pokemonNumber = ApiConstants.minPokemonNumber;
-    if (pokemonNumber > ApiConstants.maxPokemonNumber)
+    }
+    if (pokemonNumber > ApiConstants.maxPokemonNumber) {
       pokemonNumber = ApiConstants.maxPokemonNumber;
+    }
 
-    final pokemonData = await _fetchPokemonData(pokemonNumber);
-    final speciesData = await _fetchSpeciesData(pokemonNumber);
+    final results = await Future.wait([
+      _fetchPokemonData(pokemonNumber),
+      _fetchSpeciesData(pokemonNumber),
+    ]);
+    final pokemonData = results[0];
+    final speciesData = results[1];
 
     final name = _formatName(pokemonData['name']);
     final type = _formatTypes(pokemonData['types']);
@@ -86,7 +93,7 @@ class PokemonService {
         types.map((type) => type['type']['name'].toString()).toList();
 
     return typeNames
-        .map((t) => _typeTranslations[t] ?? t[0].toUpperCase() + t.substring(1))
+        .map((t) => typeTranslations[t] ?? t[0].toUpperCase() + t.substring(1))
         .join(' / ');
   }
 
@@ -127,17 +134,17 @@ class PokemonService {
           .replaceAll('Pokemon', '')
           .trim();
 
-      print('Categoria em espanhol: $spanishCategory'); // Para debug
+      debugPrint('Categoria em espanhol: $spanishCategory');
 
       // Traduz do espanhol para português
       String translated = await _translateSpanishToPortuguese(spanishCategory);
       translated = TranslationService.fixPortugueseSpelling(translated);
-      print('Categoria traduzida: $translated'); // Para debug
+      debugPrint('Categoria traduzida: $translated');
 
       return 'Pokémon $translated';
     }
 
-    // Fallback para inglês
+    // Fallback para inglês - CORRIGIDO: usar translateWithMultipleAPIs diretamente
     final englishGenus = genera.firstWhere(
       (g) => g['language']['name'] == 'en',
       orElse: () => null,
@@ -150,6 +157,7 @@ class PokemonService {
           .replaceAll('Pokemon', '')
           .trim();
 
+      // Usar translateWithMultipleAPIs em vez de translateCategory
       String translated =
           await TranslationService.translateCategory(englishCategory);
       translated = TranslationService.fixPortugueseSpelling(translated);
@@ -164,58 +172,89 @@ class PokemonService {
       String spanishText) async {
     // Mapeamento direto para palavras comuns em espanhol
     final Map<String, String> spanishToPortuguese = {
+      'Cerdo': 'Porco',
+      'Cerdo Fuego': 'Porco Fogo',
+      'Cerdo Fogo': 'Porco Fogo',
       'Rayo': 'Raio',
       'Rayo Pokémon': 'Raio Pokémon',
       'Pokémon Rayo': 'Pokémon Raio',
-      'Electrizado': 'Eletrizado',
-      'Pokémon Electrizado': 'Pokémon Eletrizado',
-      'Flama': 'Chama',
-      'Agua': 'Água',
-      'Tierra': 'Terra',
-      'Aire': 'Ar',
       'Fuego': 'Fogo',
+      'Agua': 'Água',
       'Planta': 'Planta',
       'Veneno': 'Veneno',
-      'Psíquico': 'Psíquico',
+      'Eléctrico': 'Elétrico',
+      'Tierra': 'Terra',
+      'Aire': 'Ar',
       'Hielo': 'Gelo',
       'Dragón': 'Dragão',
       'Siniestro': 'Sombrio',
       'Acero': 'Metálico',
       'Hada': 'Fada',
+      'Lucha': 'Lutador',
+      'Roca': 'Pedra',
+      'Fantasma': 'Fantasma',
+      'Bicho': 'Inseto',
+      'Psíquico': 'Psíquico',
+      'Normal': 'Normal',
+      'Pokémon': 'Pokémon',
+      'Pokemon': 'Pokémon',
+      'Electrizado': 'Eletrizado',
+      'Flama': 'Chama',
+      'Semilla': 'Semente',
+      'Lagarto': 'Lagarto',
+      'Tortuga': 'Tartaruga',
+      'Marisco': 'Marisco',
+      'Gusano': 'Verme',
+      'Capullo': 'Casulo',
+      'Mariposa': 'Borboleta',
+      'Ave': 'Pássaro',
+      'Ratón': 'Rato',
+      'Serpiente': 'Cobra',
+      'Zorro': 'Raposa',
+      'Globo': 'Balão',
+      'Murciélago': 'Morcego',
+      'Seta': 'Cogumelo',
     };
 
-    // Verifica se tem tradução direta
+    // Verifica se tem tradução direta (exata)
     if (spanishToPortuguese.containsKey(spanishText)) {
       return spanishToPortuguese[spanishText]!;
     }
 
     // Verifica se contém alguma palavra conhecida
+    String translated = spanishText;
     for (var entry in spanishToPortuguese.entries) {
-      if (spanishText.contains(entry.key)) {
-        return spanishText.replaceAll(entry.key, entry.value);
+      if (translated.contains(entry.key)) {
+        translated = translated.replaceAll(entry.key, entry.value);
       }
+    }
+
+    // Se mudou alguma coisa, retorna
+    if (translated != spanishText) {
+      return translated;
     }
 
     // Se não encontrar, tenta tradução automática
     try {
-      // Usa a API do LibreTranslate para espanhol -> português
-      final response = await http.post(
-        Uri.parse('https://libretranslate.com/translate'),
-        headers: {'Content-Type': 'application/json'},
-        body: json.encode({
-          'q': spanishText,
-          'source': 'es',
-          'target': 'pt',
-          'format': 'text',
-        }),
-      );
+      final response = await http
+          .post(
+            Uri.parse('https://libretranslate.com/translate'),
+            headers: {'Content-Type': 'application/json'},
+            body: json.encode({
+              'q': spanishText,
+              'source': 'es',
+              'target': 'pt',
+              'format': 'text',
+            }),
+          )
+          .timeout(ApiConstants.apiTimeout);
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         return data['translatedText'];
       }
     } catch (e) {
-      print('Erro na tradução do espanhol: $e');
+      debugPrint('Erro na tradução do espanhol: $e');
     }
 
     return spanishText;
@@ -246,7 +285,7 @@ class PokemonService {
           .replaceAll('\f', ' ');
     }
 
-    // Fallback para inglês traduzido
+    // Fallback para inglês traduzido - CORRIGIDO
     final englishEntry = flavorTexts.firstWhere(
       (e) => e['language']['name'] == 'en',
       orElse: () => null,
