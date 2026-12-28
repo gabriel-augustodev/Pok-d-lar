@@ -105,9 +105,9 @@ class PokemonService {
   static Future<String> _getCategory(Map<String, dynamic> speciesData) async {
     final genera = speciesData['genera'] as List;
 
-    // Tenta português do Brasil primeiro
+    // 1. Tenta português (pt-BR ou pt)
     var genus = genera.firstWhere(
-      (g) => g['language']['name'] == 'pt-BR',
+      (g) => g['language']['name'] == 'pt-BR' || g['language']['name'] == 'pt',
       orElse: () => null,
     );
 
@@ -121,30 +121,7 @@ class PokemonService {
       return 'Pokémon $category';
     }
 
-    // Tenta espanhol
-    genus = genera.firstWhere(
-      (g) => g['language']['name'] == 'es',
-      orElse: () => null,
-    );
-
-    if (genus != null) {
-      String spanishCategory = genus['genus']
-          .toString()
-          .replaceAll('Pokémon', '')
-          .replaceAll('Pokemon', '')
-          .trim();
-
-      debugPrint('Categoria em espanhol: $spanishCategory');
-
-      // Traduz do espanhol para português
-      String translated = await _translateSpanishToPortuguese(spanishCategory);
-      translated = TranslationService.fixPortugueseSpelling(translated);
-      debugPrint('Categoria traduzida: $translated');
-
-      return 'Pokémon $translated';
-    }
-
-    // Fallback para inglês - CORRIGIDO: usar translateWithMultipleAPIs diretamente
+    // 2. Tenta inglês (traduzindo com mapeamento local + múltiplas APIs)
     final englishGenus = genera.firstWhere(
       (g) => g['language']['name'] == 'en',
       orElse: () => null,
@@ -157,9 +134,32 @@ class PokemonService {
           .replaceAll('Pokemon', '')
           .trim();
 
-      // Usar translateWithMultipleAPIs em vez de translateCategory
       String translated =
           await TranslationService.translateCategory(englishCategory);
+      translated = TranslationService.fixPortugueseSpelling(translated);
+      return 'Pokémon $translated';
+    }
+
+    // 3. Fallback para espanhol usando múltiplas APIs
+    genus = genera.firstWhere(
+      (g) => g['language']['name'] == 'es',
+      orElse: () => null,
+    );
+
+    if (genus != null) {
+      String spanishCategory = genus['genus']
+          .toString()
+          .replaceAll('Pokémon', '')
+          .replaceAll('Pokemon', '')
+          .trim();
+
+      String translated = await _translateSpanishToPortuguese(spanishCategory);
+      if (translated == spanishCategory) {
+        translated = await TranslationService.translateWithMultipleAPIs(
+          spanishCategory,
+          sourceLang: 'es',
+        );
+      }
       translated = TranslationService.fixPortugueseSpelling(translated);
       return 'Pokémon $translated';
     }

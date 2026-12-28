@@ -29,8 +29,6 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _isLoading = true;
   bool _isTranslating = false;
   String? _errorMessage;
-  DateTime _lastUpdate = DateTime.now();
-  String _lastChangeInfo = 'Aguardando primeira atualização...';
 
   Timer? _autoCheckTimer;
   bool _isFirstLoad = true;
@@ -95,20 +93,11 @@ class _HomeScreenState extends State<HomeScreen> {
           }
           _exchangeRate = newRate;
           _pokemon = newPokemon;
-          _lastUpdate = DateTime.now();
           _isTranslating = false;
-
-          // Gerar mensagem de mudança
-          if (oldPokemonNumber != newPokemon.number) {
-            _lastChangeInfo =
-                '✨ Mudou de #$oldPokemonNumber para #${newPokemon.number}!';
-          } else {
-            _lastChangeInfo = '📈 Valor mudou, mas Pokémon permaneceu o mesmo';
-          }
         });
 
         // Mostrar notificação
-        if (mounted) {
+        if (mounted && oldPokemonNumber != newPokemon.number) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Row(
@@ -127,13 +116,6 @@ class _HomeScreenState extends State<HomeScreen> {
               backgroundColor: Colors.orange,
             ),
           );
-        }
-      } else {
-        // Sem mudança, apenas atualiza o horário da última verificação
-        if (mounted) {
-          setState(() {
-            _lastUpdate = DateTime.now();
-          });
         }
       }
     } catch (e) {
@@ -169,8 +151,6 @@ class _HomeScreenState extends State<HomeScreen> {
         }
         _exchangeRate = newRate;
         _pokemon = pokemon;
-        _lastUpdate = DateTime.now();
-        _lastChangeInfo = '✅ Dados carregados com sucesso!';
         _isFirstLoad = false;
       });
     } catch (e) {
@@ -194,7 +174,6 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _exchangeRate = previous.rate;
       _pokemon = previous.pokemon;
-      _lastChangeInfo = '↩️ Exibindo #${previous.pokemon.number} do histórico';
     });
   }
 
@@ -296,8 +275,6 @@ class _HomeScreenState extends State<HomeScreen> {
             pokemonDescription: _pokemon.description,
             pokemonCategory: _pokemon.category,
             isTranslating: _isTranslating,
-            lastUpdate: _lastUpdate,
-            onRefresh: () => _loadData(),
           ),
           const SizedBox(height: 20),
           ControlButtons(
@@ -306,49 +283,6 @@ class _HomeScreenState extends State<HomeScreen> {
             isFavorite: _favoriteNumbers.contains(_pokemon.number),
             onBack: _goBackInHistory,
             onToggleFavorite: _toggleFavorite,
-          ),
-
-          // Status da verificação
-          Container(
-            margin: const EdgeInsets.only(top: 8),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: AppTheme.pokedexGray.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.sync,
-                  size: 12,
-                  color: AppTheme.pokedexGray,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  'Monitorando cotação a cada 10 segundos',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: AppTheme.pokedexGray,
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 4),
-
-          // Última mudança
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            child: Text(
-              _lastChangeInfo,
-              style: TextStyle(
-                fontSize: 10,
-                color: AppTheme.pokedexGray,
-              ),
-            ),
           ),
         ],
       ),

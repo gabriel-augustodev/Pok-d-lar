@@ -43,6 +43,7 @@ class TranslationService {
     'Flame': 'Chama',
     'Tiny Turtle': 'Tartaruguinha',
     'Turtle': 'Tartaruga',
+    'Prototurtle': 'Tartaruga Primitiva',
     'Shellfish': 'Marisco',
     'Worm': 'Verme',
     'Cocoon': 'Casulo',
@@ -90,18 +91,23 @@ class TranslationService {
     return translateWithMultipleAPIs(trimmed);
   }
 
-  // Método principal de tradução - VERIFIQUE O NOME (está correto)
-  static Future<String> translateWithMultipleAPIs(String text) async {
+  // Método principal de tradução com fallback entre múltiplas APIs
+  static Future<String> translateWithMultipleAPIs(
+    String text, {
+    String sourceLang = 'en',
+  }) async {
     final List<Future<String?>> translationAttempts = [
-      _translateWithLibreTranslate(text),
-      _translateWithMyMemory(text),
-      _translateWithLingva(text),
+      _translateWithMyMemory(text, sourceLang: sourceLang),
+      _translateWithLingva(text, sourceLang: sourceLang),
+      _translateWithLibreTranslate(text, sourceLang: sourceLang),
     ];
 
     for (var attempt in translationAttempts) {
       try {
         final result = await attempt.timeout(const Duration(seconds: 5));
-        if (result != null && result.isNotEmpty && result != text) {
+        if (result != null &&
+            result.isNotEmpty &&
+            result.toLowerCase() != text.toLowerCase()) {
           return result;
         }
       } catch (e) {
@@ -111,14 +117,17 @@ class TranslationService {
     return text;
   }
 
-  static Future<String?> _translateWithLibreTranslate(String text) async {
+  static Future<String?> _translateWithLibreTranslate(
+    String text, {
+    String sourceLang = 'en',
+  }) async {
     try {
       final response = await http.post(
         Uri.parse('https://libretranslate.com/translate'),
         headers: {'Content-Type': 'application/json'},
         body: json.encode({
           'q': text,
-          'source': 'en',
+          'source': sourceLang,
           'target': 'pt',
           'format': 'text',
         }),
@@ -132,10 +141,13 @@ class TranslationService {
     return null;
   }
 
-  static Future<String?> _translateWithMyMemory(String text) async {
+  static Future<String?> _translateWithMyMemory(
+    String text, {
+    String sourceLang = 'en',
+  }) async {
     try {
       final response = await http.get(Uri.parse(
-          'https://api.mymemory.translated.net/get?q=${Uri.encodeComponent(text)}&langpair=en|pt'));
+          'https://api.mymemory.translated.net/get?q=${Uri.encodeComponent(text)}&langpair=$sourceLang|pt'));
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -148,10 +160,13 @@ class TranslationService {
     return null;
   }
 
-  static Future<String?> _translateWithLingva(String text) async {
+  static Future<String?> _translateWithLingva(
+    String text, {
+    String sourceLang = 'en',
+  }) async {
     try {
       final response = await http.get(Uri.parse(
-          'https://lingva.ml/api/v1/en/pt/${Uri.encodeComponent(text)}'));
+          'https://lingva.ml/api/v1/$sourceLang/pt/${Uri.encodeComponent(text)}'));
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);

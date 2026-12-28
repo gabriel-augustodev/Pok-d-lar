@@ -42,7 +42,7 @@ android {
 
     defaultConfig {
     applicationId "com.example.pokedolar"
-    minSdkVersion 21  // Mude de 19 para 21
+    minSdkVersion flutter.minSdkVersion  // Mude de 19 para 21
     targetSdkVersion 33
     versionCode 1
     versionName "1.0"

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../theme/app_theme.dart';
 import '../utils/helpers.dart';
 
@@ -8,8 +7,6 @@ class ExchangeCard extends StatelessWidget {
   final String pokemonDescription;
   final String pokemonCategory;
   final bool isTranslating;
-  final DateTime lastUpdate;
-  final VoidCallback? onRefresh; // Nova propriedade
 
   const ExchangeCard({
     super.key,
@@ -17,23 +14,7 @@ class ExchangeCard extends StatelessWidget {
     required this.pokemonDescription,
     required this.pokemonCategory,
     required this.isTranslating,
-    required this.lastUpdate,
-    this.onRefresh, // Adicionado
   });
-
-  String _getTimeAgo() {
-    final difference = DateTime.now().difference(lastUpdate);
-
-    if (difference.inSeconds < 60) {
-      return '${difference.inSeconds} segundos atrás';
-    } else if (difference.inMinutes < 60) {
-      return '${difference.inMinutes} minutos atrás';
-    } else if (difference.inHours < 24) {
-      return '${difference.inHours} horas atrás';
-    } else {
-      return '${difference.inDays} dias atrás';
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -61,81 +42,23 @@ class ExchangeCard extends StatelessWidget {
                 topRight: Radius.circular(15),
               ),
             ),
-            child: Column(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'COTAÇÃO DO DÓLAR',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      Helpers.formatCurrency(dolarValue),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 20,
-                      ),
-                    ),
-                  ],
+                const Text(
+                  'COTAÇÃO DO DÓLAR',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.access_time,
-                          size: 14,
-                          color: Colors.white70,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${DateFormat('HH:mm:ss').format(lastUpdate)} (${_getTimeAgo()})',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: Colors.white70,
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (onRefresh != null)
-                      GestureDetector(
-                        onTap: onRefresh,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.refresh,
-                                size: 14,
-                                color: Colors.white70,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                'Atualizar',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: Colors.white70,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                  ],
+                Text(
+                  Helpers.formatCurrency(dolarValue),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 20,
+                  ),
                 ),
               ],
             ),
