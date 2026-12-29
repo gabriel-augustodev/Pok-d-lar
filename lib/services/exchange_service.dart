@@ -1,12 +1,41 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import '../models/exchange_rate_model.dart';
 import '../utils/constants.dart';
 
 class ExchangeService {
-  static double? _lastValue; // Armazena o último valor
-  static DateTime? _lastCheck; // Armazena a última verificação
+  static double? _lastValue;
+  static DateTime? _lastCheck;
 
-  static Future<double> _fetchRateValue() async {
+  static Future<ExchangeRateModel> _fetchRateModel() async {
+    // 1. Tenta AwesomeAPI (tempo real + variação %)
+    try {
+      final response = await http
+          .get(Uri.parse(ApiConstants.awesomeApiUrl))
+          .timeout(ApiConstants.apiTimeout);
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body) as Map<String, dynamic>;
+        final usdBrl = data['USDBRL'] as Map<String, dynamic>?;
+        final bid = double.tryParse(usdBrl?['bid']?.toString() ?? '');
+        final pctChange =
+            double.tryParse(usdBrl?['pctChange']?.toString() ?? '');
+
+        if (bid != null) {
+          _lastCheck = DateTime.now();
+          return ExchangeRateModel(
+            value: bid,
+            fromCurrency: 'USD',
+            toCurrency: 'BRL',
+            pctChange: pctChange,
+          );
+        }
+      }
+    } catch (_) {
+      // Fallback para ExchangeRate-API abaixo
+    }
+
+    // 2. Fallback: ExchangeRate-API
     try {
       final response = await http
           .get(Uri.parse(ApiConstants.exchangeApiUrl))
@@ -19,7 +48,11 @@ class ExchangeService {
           throw Exception('Formato inesperado da cotação');
         }
         _lastCheck = DateTime.now();
-        return rawRate.toDouble();
+        return ExchangeRateModel(
+          value: rawRate.toDouble(),
+          fromCurrency: 'USD',
+          toCurrency: 'BRL',
+        );
       } else {
         throw Exception('Erro ao obter cotação: ${response.statusCode}');
       }
@@ -28,22 +61,26 @@ class ExchangeService {
     }
   }
 
-  static Future<double> fetchDollarRate() async {
-    final newValue = await _fetchRateValue();
-    _lastValue = newValue;
-    return newValue;
+  static Future<ExchangeRateModel> fetchDollarRateModel() async {
+    final model = await _fetchRateModel();
+    _lastValue = model.value;
+    return model;
   }
 
-  // Método que só retorna se houve mudança
-  static Future<double?> fetchDollarRateIfChanged() async {
-    final newValue = await _fetchRateValue();
+  static Future<double> fetchDollarRate() async {
+    final model = await fetchDollarRateModel();
+    return model.value;
+  }
 
-    if (_lastValue == null || _lastValue != newValue) {
-      _lastValue = newValue;
-      return newValue; // Retorna o novo valor (houve mudança)
+  static Future<ExchangeRateModel?> fetchDollarRateIfChanged() async {
+    final model = await _fetchRateModel();
+
+    if (_lastValue == null || _lastValue != model.value) {
+      _lastValue = model.value;
+      return model;
     }
 
-    return null; // Nenhuma mudança
+    return null;
   }
 
   static double? getLastValue() => _lastValue;

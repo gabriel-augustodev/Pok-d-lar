@@ -1,4 +1,4 @@
-package com.example.flutter_application_1
+package com.example.pokedolar
 
 import android.content.Context
 import io.flutter.embedding.android.FlutterActivity
@@ -11,6 +11,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        PokedolarWidgetWorker.schedulePeriodicWork(applicationContext)
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->

@@ -23,7 +23,7 @@ if (flutterVersionName == null) {
 }
 
 android {
-    namespace "com.example.flutter_application_1"
+    namespace "com.example.pokedolar"
     compileSdkVersion flutter.compileSdkVersion
     ndkVersion flutter.ndkVersion
 
@@ -43,7 +43,7 @@ android {
     defaultConfig {
     applicationId "com.example.pokedolar"
     minSdkVersion flutter.minSdkVersion  // Mude de 19 para 21
-    targetSdkVersion 33
+    targetSdkVersion flutter.targetSdkVersion
     versionCode 1
     versionName "1.0"
 }
@@ -61,4 +61,6 @@ flutter {
     source '../..'
 }
 
-dependencies {}
+dependencies {
+    implementation "androidx.work:work-runtime-ktx:2.9.1"
+}

@@ -33,6 +33,16 @@
             android:textColor="#FFCB05"
             android:textSize="11sp"
             android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/widget_refresh_btn"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginStart="6dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="Atualizar"
+            android:padding="2dp"
+            android:src="@android:drawable/ic_popup_sync" />
     </LinearLayout>
 
     <!-- Conteúdo: imagem do Pokémon + nome e cotação -->

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/pokemon_model.dart';
 import '../utils/constants.dart';
 import 'translation_service.dart';
@@ -27,6 +28,15 @@ class PokemonService {
     'fairy': 'Fada',
   };
 
+  static const Map<String, String> _statLabels = {
+    'hp': 'HP',
+    'attack': 'Ataque',
+    'defense': 'Defesa',
+    'special-attack': 'Atq. Esp.',
+    'special-defense': 'Def. Esp.',
+    'speed': 'Velocidade',
+  };
+
   static Future<PokemonModel> getPokemonByRate(double rate) async {
     int pokemonNumber = (rate * 100).round();
 
@@ -35,6 +45,12 @@ class PokemonService {
     }
     if (pokemonNumber > ApiConstants.maxPokemonNumber) {
       pokemonNumber = ApiConstants.maxPokemonNumber;
+    }
+
+    // Verifica cache local antes de consultar a PokéAPI e APIs de tradução
+    final cached = await _getCachedPokemon(pokemonNumber);
+    if (cached != null) {
+      return cached;
     }
 
     final results = await Future.wait([
@@ -47,17 +63,52 @@ class PokemonService {
     final name = _formatName(pokemonData['name']);
     final type = _formatTypes(pokemonData['types']);
     final imageUrl = _getImageUrl(pokemonData);
+    final shinyImageUrl = _getShinyImageUrl(pokemonData);
+    final heightMeters = ((pokemonData['height'] as num?)?.toDouble() ?? 0) / 10;
+    final weightKg = ((pokemonData['weight'] as num?)?.toDouble() ?? 0) / 10;
+    final stats = _parseStats(pokemonData['stats'] as List? ?? []);
     final category = await _getCategory(speciesData);
     final description = await _getDescription(speciesData);
 
-    return PokemonModel(
+    final model = PokemonModel(
       number: pokemonNumber,
       name: name,
       imageUrl: imageUrl,
+      shinyImageUrl: shinyImageUrl,
       type: type,
       category: category,
       description: description,
+      heightMeters: heightMeters,
+      weightKg: weightKg,
+      stats: stats,
     );
+
+    await _cachePokemon(model);
+    return model;
+  }
+
+  static Future<PokemonModel?> _getCachedPokemon(int number) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString('pokemon_cache_$number');
+      if (raw == null) return null;
+      return PokemonModel.fromJson(json.decode(raw) as Map<String, dynamic>);
+    } catch (e) {
+      debugPrint('Erro ao ler cache do Pokémon #$number: $e');
+      return null;
+    }
+  }
+
+  static Future<void> _cachePokemon(PokemonModel pokemon) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        'pokemon_cache_${pokemon.number}',
+        json.encode(pokemon.toJson()),
+      );
+    } catch (e) {
+      debugPrint('Erro ao salvar cache do Pokémon #${pokemon.number}: $e');
+    }
   }
 
   static Future<Map<String, dynamic>> _fetchPokemonData(int number) async {
@@ -99,7 +150,26 @@ class PokemonService {
 
   static String _getImageUrl(Map<String, dynamic> data) {
     return data['sprites']['other']['official-artwork']['front_default'] ??
-        data['sprites']['front_default'];
+        data['sprites']['front_default'] ??
+        '';
+  }
+
+  static String _getShinyImageUrl(Map<String, dynamic> data) {
+    return data['sprites']['other']['official-artwork']['front_shiny'] ??
+        data['sprites']['front_shiny'] ??
+        '';
+  }
+
+  static Map<String, int> _parseStats(List<dynamic> rawStats) {
+    final stats = <String, int>{};
+    for (final item in rawStats) {
+      final key = item['stat']?['name']?.toString();
+      final value = (item['base_stat'] as num?)?.toInt();
+      if (key != null && value != null) {
+        stats[_statLabels[key] ?? key] = value;
+      }
+    }
+    return stats;
   }
 
   static Future<String> _getCategory(Map<String, dynamic> speciesData) async {

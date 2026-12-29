@@ -10,29 +10,31 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  http: ^1.1.0
-  flutter_tts: ^3.8.5
-  intl: ^0.17.0
-  cupertino_icons: ^1.0.2
+  http: ^1.2.0
+  flutter_tts: ^4.0.2
+  shared_preferences: ^2.3.2
+  share_plus: ^10.0.0
+  cupertino_icons: ^1.0.8
+
+dependency_overrides:
+  win32: ^5.5.4
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^2.0.0
-  flutter_launcher_icons: ^0.13.1 # Mova para dev_dependencies
+  flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.1
 
 flutter:
   uses-material-design: true
 
-  # Adicione a pasta de assets
   assets:
     - assets/icon/
 
-# Configuração do ícone do app
 flutter_launcher_icons:
   android: true
   ios: true
   image_path: "assets/icon/pokedolar_icon.png"
-  adaptive_icon_background: "#DC0A2D" # Vermelho Pokédex
+  adaptive_icon_background: "#DC0A2D"
   adaptive_icon_foreground: "assets/icon/pokedolar_icon_foreground.png"
   remove_alpha_ios: true

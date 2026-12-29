@@ -1,12 +1,24 @@
-import 'package:flutter_tts/flutter_tts.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 
 class TTSService {
   static final FlutterTts _flutterTts = FlutterTts();
   static bool _isSpeaking = false;
-  static bool _isAvailable = true;
+  static bool _handlersConfigured = false;
 
-  // Remova o método init() e use diretamente as configurações quando for falar
+  static void _ensureHandlersConfigured() {
+    if (_handlersConfigured) return;
+    _handlersConfigured = true;
+
+    _flutterTts.setCompletionHandler(() {
+      _isSpeaking = false;
+    });
+
+    _flutterTts.setErrorHandler((msg) {
+      debugPrint('Erro no TTS: $msg');
+      _isSpeaking = false;
+    });
+  }
 
   static Future<void> speakPokemonInfo({
     required String name,
@@ -15,60 +27,42 @@ class TTSService {
     required String description,
     required BuildContext context,
   }) async {
-    if (!_isAvailable) {
-      _showErrorSnackBar(
-          context, 'Sistema de voz não disponível neste dispositivo');
-      return;
-    }
+    _ensureHandlersConfigured();
 
     try {
-      // Para se já estiver falando
       if (_isSpeaking) {
         await _flutterTts.stop();
       }
 
-      // Configurar idioma para português
       try {
         await _flutterTts.setLanguage("pt-BR");
       } catch (e) {
-        print('Erro ao setar idioma: $e');
-        // Tenta português de Portugal
+        debugPrint('Erro ao setar idioma pt-BR: $e');
         try {
           await _flutterTts.setLanguage("pt-PT");
         } catch (e) {
-          print('Idioma português não disponível');
+          debugPrint('Idioma português não disponível: $e');
         }
       }
 
       await _flutterTts.setSpeechRate(0.5);
       await _flutterTts.setPitch(1.0);
 
-      // Construir o texto que será lido
-      String textToSpeak = _buildTextToSpeak(
+      final textToSpeak = _buildTextToSpeak(
         name: name,
         type: type,
         category: category,
         description: description,
       );
 
-      // Iniciar a fala
       _isSpeaking = true;
       await _flutterTts.speak(textToSpeak);
-
-      // Quando terminar de falar
-      _flutterTts.setCompletionHandler(() {
-        _isSpeaking = false;
-      });
-
-      // Em caso de erro
-      _flutterTts.setErrorHandler((msg) {
-        print('Erro no TTS: $msg');
-        _isSpeaking = false;
-      });
     } catch (e) {
-      print('Erro ao falar: $e');
+      debugPrint('Erro ao falar: $e');
       _isSpeaking = false;
-      _showErrorSnackBar(context, 'Erro ao reproduzir voz: $e');
+      if (context.mounted) {
+        _showErrorSnackBar(context, 'Erro ao reproduzir voz: $e');
+      }
     }
   }
 
@@ -78,11 +72,8 @@ class TTSService {
     required String category,
     required String description,
   }) {
-    // Remove "Pokémon " do início da categoria se existir
-    String cleanCategory = category.replaceAll('Pokémon ', '');
-
-    // Constrói a frase completa
-    StringBuffer buffer = StringBuffer();
+    final cleanCategory = category.replaceAll('Pokémon ', '');
+    final buffer = StringBuffer();
 
     buffer.write('$name, ');
     buffer.write('um Pokémon do tipo $type, ');

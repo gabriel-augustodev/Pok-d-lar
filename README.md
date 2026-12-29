@@ -1,35 +1,38 @@
 # 💰 PokeDólar - Pokédex da Cotação
 
-[![Flutter Version](https://img.shields.io/badge/Flutter-3.0+-blue.svg)](https://flutter.dev)
+[![Flutter Version](https://img.shields.io/badge/Flutter-3.16+-blue.svg)](https://flutter.dev)
+[![Dart Version](https://img.shields.io/badge/Dart-3.2+-0175C2.svg)](https://dart.dev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Um aplicativo Flutter inovador que combina economia e diversão! O **PokeDólar** converte a cotação atual do dólar em um número da Pokédex, revelando um Pokémon correspondente. Uma maneira criativa de acompanhar o câmbio enquanto explora o mundo Pokémon!
+Um aplicativo Flutter que combina economia e diversão! O **PokeDólar** converte a cotação atual do dólar (`USD → BRL`) em um número da Pokédex, revelando o Pokémon correspondente — com direito a widget na tela inicial do Android, leitura por voz, modo Shiny, favoritos e simulador.
 
 ## 📱 Sobre o Projeto
 
-O PokeDólar nasceu da ideia de tornar o acompanhamento da cotação do dólar mais divertido e interativo. A cada atualização, o aplicativo:
-1. Busca a cotação atual do dólar (USD → BRL)
-2. Converte o valor em um número da Pokédex (ex: R$ 5,25 → #525)
-3. Exibe o Pokémon correspondente com sua imagem oficial e descrição
+A cada atualização, o aplicativo:
+1. Busca a cotação atual do dólar (`USD → BRL`) e a variação do dia.
+2. Converte o valor em um número da Pokédex (ex.: `R$ 5,25 → #0525`).
+3. Exibe o Pokémon correspondente com imagem oficial (ou Shiny ✨), tipo, categoria, descrição traduzida e estatísticas base.
 
 ### ✨ Funcionalidades
 
-- **💰 Cotação em Tempo Real**: Integração com a ExchangeRate-API
-- **🎮 Pokémon Dinâmico**: Cada valor de cotação revela um Pokémon diferente
-- **🌍 Tradução Automática**: Descrições traduzidas para português via múltiplas APIs
-- **🎨 Design Pokédex**: Interface inspirada na clássica Pokédex
-- **🔄 Atualização Fácil**: Botão refresh para nova consulta
-- **📱 Responsivo**: Funciona perfeitamente em diferentes tamanhos de tela
+- **💰 Cotação em Tempo Real + Variação**: Integração com a **AwesomeAPI** (exibindo variação percentual do dia `▲`/`▼`), com fallback automático para a **ExchangeRate-API** e monitoramento periódico.
+- **📲 Widget na Tela Inicial (Android)**: Widget nativo estilo Pokédex mostrando Pokémon, número e cotação atual, com atualização automática em segundo plano via `WorkManager` e botão **↻** de atualização direta.
+- **🔍 Simulador e Busca**: Simule qualquer valor em reais ou busque diretamente um Pokémon pelo número (`1` a `1025`).
+- **✨ Modo Shiny e Detalhes**: Alterne para a versão Shiny e expanda altura, peso e barras de status base (`HP`, `Ataque`, `Defesa`, `Atq. Esp.`, `Def. Esp.`, `Velocidade`).
+- **❤️ Favoritos e Histórico**: Salve seus Pokémon favoritos localmente (`shared_preferences`), consulte a lista no topo e navegue pelo histórico recente.
+- **🔊 Leitura por Voz (TTS)**: Narração em português das informações e descrição do Pokémon (`flutter_tts`).
+- **🌗 Tema Claro e Escuro**: Alternância manual na barra superior com persistência da preferência.
+- **📤 Compartilhamento e Cache Offline**: Compartilhe a cotação + Pokémon (`share_plus`) e conte com cache local para carregamento rápido e fallback offline.
 
 ### 🎯 Como Funciona
 
 | Cotação (R$) | Pokémon # | Pokémon |
 |--------------|-----------|---------|
-| 1.50 | #150 | Mewtwo |
-| 4.86 | #486 | Regigigas |
-| 5.18 | #518 | Musharna |
-| 5.25 | #525 | Boldore |
-| 9.99 | #999 | Gimmighoul |
+| 1.50 | #0150 | Mewtwo |
+| 4.86 | #0486 | Regigigas |
+| 5.18 | #0518 | Musharna |
+| 5.25 | #0525 | Boldore |
+| 9.99 | #0999 | Gimmighoul |
 
 ## 📸 Capturas de Tela
 
@@ -43,27 +46,30 @@ O PokeDólar nasceu da ideia de tornar o acompanhamento da cotação do dólar m
 
 ## 🛠️ Tecnologias Utilizadas
 
-- **[Flutter](https://flutter.dev)** - Framework principal
-- **[Dart](https://dart.dev)** - Linguagem de programação
-- **[http](https://pub.dev/packages/http)** - Cliente HTTP para requisições
+- **[Flutter](https://flutter.dev)** & **[Dart](https://dart.dev)**
+- **Pacotes Principais**:
+  - [`http`](https://pub.dev/packages/http) - Requisições HTTP
+  - [`flutter_tts`](https://pub.dev/packages/flutter_tts) - Síntese de voz (Text-to-Speech)
+  - [`shared_preferences`](https://pub.dev/packages/shared_preferences) - Cache local, favoritos e preferências
+  - [`share_plus`](https://pub.dev/packages/share_plus) - Compartilhamento nativo
+- **Android Nativo (Widget)**:
+  - `AppWidgetProvider` + `WorkManager` (`androidx.work:work-runtime-ktx`) + `MethodChannel`
 - **APIs Integradas**:
-  - [ExchangeRate-API](https://exchangerate-api.com) - Cotação do dólar
-  - [PokéAPI](https://pokeapi.co) - Dados dos Pokémon
-  - [LibreTranslate](https://libretranslate.com) - Tradução automática
-  - [MyMemory](https://mymemory.translated.net) - Fallback de tradução
-  - [Lingva](https://lingva.ml) - Segundo fallback de tradução
+  - [AwesomeAPI](https://docs.awesomeapi.com.br/api-de-moedas) - Cotação `USD-BRL` em tempo real e variação %
+  - [ExchangeRate-API](https://exchangerate-api.com) - Fallback de cotação
+  - [PokéAPI](https://pokeapi.co) - Dados, sprites (normal/shiny) e estatísticas dos Pokémon
+  - [MyMemory](https://mymemory.translated.net), [Lingva](https://lingva.ml) e [LibreTranslate](https://libretranslate.com) - Tradução automática com fallback em cascata
 
 ## 📋 Pré-requisitos
 
-- Flutter SDK (versão 3.0 ou superior)
-- Dart SDK (versão 2.17 ou superior)
-- Android Studio / VS Code (opcional)
+- Flutter SDK (compatível com Dart `>=3.2.0 <4.0.0`)
+- Android Studio / SDK Android ou VS Code
 
 ## 🚀 Como Executar
 
 1. **Clone o repositório**
    ```bash
-   git clone https://github.com/GabrielAugustoFerreiraMaia/Pok-d-lar.git
+   git clone https://github.com/gabriel-augustodev/Pok-d-lar.git
    ```
 2. **Acesse a pasta do projeto**
    ```bash
@@ -78,7 +84,6 @@ O PokeDólar nasceu da ideia de tornar o acompanhamento da cotação do dólar m
    flutter run
    ```
 
-
 ## 📁 Estrutura do Projeto
 
 ```text
@@ -91,7 +96,9 @@ lib/
 │   └── home_screen.dart
 ├── services/
 │   ├── exchange_service.dart
+│   ├── home_widget_service.dart
 │   ├── pokemon_service.dart
+│   ├── storage_service.dart
 │   ├── translation_service.dart
 │   └── tts_service.dart
 ├── theme/
@@ -107,6 +114,12 @@ lib/
     ├── loading_widget.dart
     ├── pokedex_app_bar.dart
     └── pokedex_card.dart
+android/app/src/main/kotlin/com/example/pokedolar/
+├── MainActivity.kt
+├── PokedolarWidgetProvider.kt
+└── PokedolarWidgetWorker.kt
+test/
+└── widget_test.dart
 screenshots/
 ├── Screenshot_1.png
 ├── Screenshot_2.png
@@ -115,20 +128,16 @@ README.md
 LICENSE
 ```
 
-
-
-
-
 ## 🔧 Personalização
 
 ### Limites da Pokédex
-O aplicativo suporta Pokémon de #001 a #1025. Valores fora desse range são automaticamente ajustados.
+O aplicativo suporta Pokémon de `#001` a `#1025`. Valores fora desse intervalo são ajustados automaticamente em `lib/utils/constants.dart`.
 
 ### APIs de Tradução
-O sistema tenta 3 APIs diferentes em sequência:
-- LibreTranslate
-- MyMemory
-- Lingva
+Quando a PokéAPI não retorna descrição/categoria em português, o sistema tenta em sequência:
+1. MyMemory
+2. Lingva
+3. LibreTranslate
 
 Caso todas falhem, mantém o texto original em inglês.
 
@@ -143,12 +152,10 @@ Contribuições são sempre bem-vindas! Veja como ajudar:
 5. Abra um **Pull Request**
 
 ### Ideias para Contribuições
-- Adicionar animações de transição
-- Implementar tema escuro
-- Adicionar mais idiomas de tradução
-- Incluir estatísticas dos Pokémon
-- Criar sistema de favoritos
-- Adicionar compartilhamento em redes sociais
+- Adicionar animações de transição entre Pokémon
+- Suporte a widget no iOS (WidgetKit)
+- Gráfico histórico da cotação do dólar
+- Suporte a outras moedas (EUR, GBP, BTC)
 
 ## 📄 Licença
 
@@ -156,15 +163,14 @@ Este projeto está licenciado sob a Licença MIT - veja o arquivo [LICENSE](LICE
 
 ## ✨ Agradecimentos
 
-- [PokéAPI](https://pokeapi.co) pela incrível base de dados Pokémon
-- [ExchangeRate-API](https://exchangerate-api.com) pela API de câmbio gratuita
-- [LibreTranslate](https://libretranslate.com) pela API de tradução open-source
-- Todos os contribuidores que ajudaram a melhorar o projeto
+- [PokéAPI](https://pokeapi.co) pela base de dados Pokémon
+- [AwesomeAPI](https://docs.awesomeapi.com.br/api-de-moedas) e [ExchangeRate-API](https://exchangerate-api.com) pelas APIs de câmbio
+- [MyMemory](https://mymemory.translated.net), [Lingva](https://lingva.ml) e [LibreTranslate](https://libretranslate.com) pelas APIs de tradução
 
 ## 📞 Contato
 
 **Gabriel Augusto**
-- GitHub: [@Gabriel Augusto](https://github.com/gabriel-augustodev)
+- GitHub: [@gabriel-augustodev](https://github.com/gabriel-augustodev)
 - Email: [Gmail](mailto:gabrielaugustofmaia@gmail.com)
 
 ---

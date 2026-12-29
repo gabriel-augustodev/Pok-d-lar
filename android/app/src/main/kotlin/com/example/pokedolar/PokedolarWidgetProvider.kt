@@ -1,4 +1,4 @@
-package com.example.flutter_application_1
+package com.example.pokedolar
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -12,17 +12,36 @@ import java.io.File
 
 class PokedolarWidgetProvider : AppWidgetProvider() {
 
+    override fun onEnabled(context: Context) {
+        super.onEnabled(context)
+        PokedolarWidgetWorker.schedulePeriodicWork(context)
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == ACTION_REFRESH_WIDGET) {
+            PokedolarWidgetWorker.triggerImmediateUpdate(context)
+        }
+    }
+
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
+        PokedolarWidgetWorker.schedulePeriodicWork(context)
         for (appWidgetId in appWidgetIds) {
             updateAppWidget(context, appWidgetManager, appWidgetId)
         }
     }
 
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        PokedolarWidgetWorker.cancelPeriodicWork(context)
+    }
+
     companion object {
+        const val ACTION_REFRESH_WIDGET = "com.example.pokedolar.ACTION_REFRESH_WIDGET"
         const val PREFS_NAME = "pokedolar_widget_prefs"
         const val KEY_NAME = "pokemon_name"
         const val KEY_NUMBER = "pokemon_number"
@@ -71,6 +90,17 @@ class PokedolarWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
+
+            val refreshIntent = Intent(context, PokedolarWidgetProvider::class.java).apply {
+                action = ACTION_REFRESH_WIDGET
+            }
+            val refreshPendingIntent = PendingIntent.getBroadcast(
+                context,
+                1,
+                refreshIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.widget_refresh_btn, refreshPendingIntent)
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }

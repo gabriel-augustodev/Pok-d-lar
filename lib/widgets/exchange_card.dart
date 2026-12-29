@@ -4,6 +4,7 @@ import '../utils/helpers.dart';
 
 class ExchangeCard extends StatelessWidget {
   final double dolarValue;
+  final double? pctChange;
   final String pokemonDescription;
   final String pokemonCategory;
   final bool isTranslating;
@@ -11,6 +12,7 @@ class ExchangeCard extends StatelessWidget {
   const ExchangeCard({
     super.key,
     required this.dolarValue,
+    this.pctChange,
     required this.pokemonDescription,
     required this.pokemonCategory,
     required this.isTranslating,
@@ -18,26 +20,30 @@ class ExchangeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final hasPct = pctChange != null;
+    final isPositive = (pctChange ?? 0) >= 0;
+
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.white,
+        color: isDark ? AppTheme.darkCard : AppTheme.white,
         borderRadius: BorderRadius.circular(15),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
             color: AppTheme.black26,
             blurRadius: 5,
-            offset: const Offset(0, 2),
+            offset: Offset(0, 2),
           ),
         ],
       ),
       child: Column(
         children: [
-          // Header azul com cotação
+          // Header azul com cotação e variação do dia
           Container(
             padding: const EdgeInsets.all(15),
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: AppTheme.pokedexLightBlue,
-              borderRadius: const BorderRadius.only(
+              borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(15),
                 topRight: Radius.circular(15),
               ),
@@ -52,13 +58,38 @@ class ExchangeCard extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                Text(
-                  Helpers.formatCurrency(dolarValue),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20,
-                  ),
+                Row(
+                  children: [
+                    if (hasPct) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: isPositive
+                              ? Colors.green.shade600
+                              : Colors.red.shade600,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          '${isPositive ? '▲ +' : '▼ '}${pctChange!.toStringAsFixed(2)}%',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    Text(
+                      Helpers.formatCurrency(dolarValue),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 20,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -72,7 +103,8 @@ class ExchangeCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: AppTheme.pokedexDarkRed,
+                  color:
+                      isDark ? AppTheme.pokedexYellow : AppTheme.pokedexDarkRed,
                   letterSpacing: 1,
                 ),
               ),
@@ -85,7 +117,7 @@ class ExchangeCard extends StatelessWidget {
                   ? Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        SizedBox(
+                        const SizedBox(
                           width: 16,
                           height: 16,
                           child: CircularProgressIndicator(
@@ -109,7 +141,7 @@ class ExchangeCard extends StatelessWidget {
                       pokemonDescription,
                       style: TextStyle(
                         fontSize: 14,
-                        color: AppTheme.grey700,
+                        color: isDark ? Colors.grey[300] : AppTheme.grey700,
                         fontStyle: FontStyle.italic,
                         height: 1.5,
                       ),

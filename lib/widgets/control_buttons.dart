@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
-import '../theme/app_theme.dart';
+import 'package:share_plus/share_plus.dart';
 import '../models/pokemon_model.dart';
 import '../services/tts_service.dart';
+import '../theme/app_theme.dart';
+import '../utils/helpers.dart';
 
 class ControlButtons extends StatelessWidget {
   final PokemonModel pokemon;
+  final double dollarValue;
   final bool canGoBack;
   final bool isFavorite;
   final VoidCallback? onBack;
@@ -13,6 +16,7 @@ class ControlButtons extends StatelessWidget {
   const ControlButtons({
     super.key,
     required this.pokemon,
+    this.dollarValue = 0.0,
     this.canGoBack = false,
     this.isFavorite = false,
     this.onBack,
@@ -28,6 +32,7 @@ class ControlButtons extends StatelessWidget {
           context,
           Icons.arrow_back,
           canGoBack ? AppTheme.pokedexYellow : AppTheme.pokedexGray,
+          tooltip: 'Voltar no histórico',
           onPressed: () {
             if (canGoBack && onBack != null) {
               onBack!();
@@ -41,13 +46,13 @@ class ControlButtons extends StatelessWidget {
             }
           },
         ),
-        const SizedBox(width: 20),
+        const SizedBox(width: 16),
         _buildButton(
           context,
-          Icons.info_outline,
+          Icons.volume_up,
           AppTheme.pokedexLightBlue,
+          tooltip: 'Ouvir Pokédex',
           onPressed: () async {
-            // Mostrar indicador de que está falando
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Row(
@@ -68,7 +73,6 @@ class ControlButtons extends StatelessWidget {
               ),
             );
 
-            // Falar as informações do Pokémon (passando o context)
             await TTSService.speakPokemonInfo(
               name: pokemon.name,
               type: pokemon.type,
@@ -78,15 +82,31 @@ class ControlButtons extends StatelessWidget {
             );
           },
         ),
-        const SizedBox(width: 20),
+        const SizedBox(width: 16),
         _buildButton(
           context,
           isFavorite ? Icons.favorite : Icons.favorite_border,
           AppTheme.pokedexRed,
+          tooltip: 'Favoritar',
           onPressed: () {
             if (onToggleFavorite != null) {
               onToggleFavorite!();
             }
+          },
+        ),
+        const SizedBox(width: 16),
+        _buildButton(
+          context,
+          Icons.share,
+          Colors.green,
+          tooltip: 'Compartilhar',
+          onPressed: () {
+            if (pokemon.number <= 0) return;
+            final rateText = Helpers.formatCurrency(dollarValue);
+            final numberText = Helpers.formatPokemonNumber(pokemon.number);
+            Share.share(
+              'O dólar hoje está $rateText e virou ${pokemon.name} ($numberText) no PokeDólar! 💰⚡',
+            );
           },
         ),
       ],
@@ -97,6 +117,7 @@ class ControlButtons extends StatelessWidget {
     BuildContext context,
     IconData icon,
     Color color, {
+    required String tooltip,
     required VoidCallback onPressed,
   }) {
     return Container(
@@ -105,16 +126,17 @@ class ControlButtons extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         shape: BoxShape.circle,
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
             color: AppTheme.black26,
             blurRadius: 5,
-            offset: const Offset(0, 2),
+            offset: Offset(0, 2),
           ),
         ],
         border: Border.all(color: Colors.white, width: 2),
       ),
       child: IconButton(
+        tooltip: tooltip,
         icon: Icon(icon, color: Colors.white, size: 20),
         onPressed: onPressed,
       ),
